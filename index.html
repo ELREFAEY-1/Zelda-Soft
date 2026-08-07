@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Ahmed Hazem | Full‑Stack Developer</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: #0a0c10;
+      color: #fff;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Canvas خلفية ثلاثية الأبعاد */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    /* شريط التنقل الزجاجي */
+    .glass-nav {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 1200px;
+      background: rgba(15, 20, 30, 0.65);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 60px;
+      padding: 0.8rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #6ee7ff, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 1px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #ccc;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      position: relative;
+      padding: 0.25rem 0;
+      transition: color 0.3s;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #3b82f6;
+      transition: width 0.3s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #fff;
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%;
+    }
+
+    /* زر الهامبرغر */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      z-index: 1001;
+      padding: 5px;
+    }
+
+    .hamburger span {
+      width: 26px;
+      height: 2px;
+      background: #fff;
+      border-radius: 2px;
+      transition: 0.3s;
+    }
+
+    /* تحويل الهامبرغر إلى X عند الفتح */
+    .hamburger.open span:nth-child(1) {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+    .hamburger.open span:nth-child(2) {
+      opacity: 0;
+    }
+    .hamburger.open span:nth-child(3) {
+      transform: rotate(-45deg) translate(5px, -5px);
+    }
+
+    /* قائمة الموبايل */
+    .mobile-menu {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 280px;
+      height: 100vh;
+      background: rgba(10, 15, 20, 0.9);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border-left: 1px solid rgba(255,255,255,0.08);
+      padding: 6rem 2rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 999;
+      /* مخفية افتراضيًا حتى على الموبايل */
+      visibility: hidden;
+    }
+
+    .mobile-menu.open {
+      transform: translateX(0);
+      visibility: visible;
+    }
+
+    /* على الشاشات الكبيرة نخفيها تمامًا */
+    @media (min-width: 769px) {
+      .mobile-menu {
+        display: none !important;
+      }
+    }
+
+    .mobile-menu a {
+      color: #ddd;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.5rem 1rem;
+      border-radius: 12px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .mobile-menu a i {
+      width: 24px;
+      text-align: center;
+      color: #3b82f6;
+    }
+
+    .mobile-menu a:hover {
+      background: rgba(59,130,246,0.15);
+      color: #fff;
+    }
+
+    /* القسم العام */
+    section {
+      position: relative;
+      padding: 100px 0;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-content {
+      max-width: 600px;
+    }
+
+    .hero-greeting {
+      font-size: 1.1rem;
+      color: #3b82f6;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .hero-name {
+      font-size: 4.5rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #ffffff, #a5c9ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .dynamic-text {
+      font-size: 1.8rem;
+      font-weight: 400;
+      color: #b0c4ff;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .typed-cursor {
+      color: #3b82f6;
+      font-weight: 300;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.8rem 2.2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s;
+      letter-spacing: 0.3px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #2dd4bf);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(59,130,246,0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(59,130,246,0.6);
+    }
+
+    .btn-glass {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #fff;
+    }
+
+    .btn-glass:hover {
+      background: rgba(255,255,255,0.12);
+      transform: translateY(-3px);
+    }
+
+    /* Glass card */
+    .glass-card {
+      background: rgba(20, 25, 35, 0.55);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 30px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(59,130,246,0.4);
+      transform: translateY(-5px);
+    }
+
+    .section-title {
+      font-size: 2.8rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 3rem;
+      background: linear-gradient(to right, #fff, #8ab4f8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* About */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .about-img-wrapper {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 0 auto;
+    }
+
+    .about-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid #3b82f6;
+      box-shadow: 0 0 35px rgba(59,130,246,0.3);
+    }
+
+    .about-img-wrapper::after {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      border: 2px dashed #3b82f6;
+      animation: spin 20s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .about-text h2 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #fff, #a5c9ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .about-text p {
+      color: #b0b8c5;
+      margin-bottom: 1rem;
+    }
+
+    .highlight {
+      color: #3b82f6;
+      font-weight: 600;
+    }
+
+    /* Skills */
+    .skills-subtitle {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #8ab4f8;
+      text-align: center;
+      margin: 3rem 0 1.5rem;
+      letter-spacing: 0.5px;
+    }
+
+    .skills-subtitle:first-of-type {
+      margin-top: 0;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 1.8rem;
+      justify-items: center;
+    }
+
+    .skill-item {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 24px;
+      padding: 2rem 1rem;
+      width: 100%;
+      text-align: center;
+      transition: all 0.3s;
+    }
+
+    .skill-item:hover {
+      border-color: #3b82f6;
+      transform: translateY(-8px);
+      box-shadow: 0 15px 30px rgba(59,130,246,0.25);
+    }
+
+    .skill-icon {
+      font-size: 2.5rem;
+      color: #3b82f6;
+      margin-bottom: 0.8rem;
+    }
+
+    .skill-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    /* Projects */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .project-card {
+      background: rgba(18, 22, 30, 0.7);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 28px;
+      overflow: hidden;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .project-card:hover {
+      transform: translateY(-8px);
+      border-color: #3b82f6;
+      box-shadow: 0 20px 35px rgba(59,130,246,0.2);
+    }
+
+    .project-img {
+      height: 200px;
+      background: #151c26;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: #3b82f6;
+      background-repeat: no-repeat;
+    }
+
+    .project-body {
+      padding: 1.5rem;
+    }
+
+    .project-body h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .project-tech {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.8rem 0;
+    }
+
+    .tech {
+      background: rgba(59,130,246,0.15);
+      color: #8ab4f8;
+      padding: 0.2rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .project-links {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .project-links a {
+      color: #aaa;
+      font-size: 0.9rem;
+      transition: 0.2s;
+      text-decoration: none;
+    }
+
+    .project-links a:hover {
+      color: #3b82f6;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: 0.3s;
+    }
+
+    .modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-dialog {
+      background: rgba(20, 25, 35, 0.9);
+      backdrop-filter: blur(25px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 32px;
+      padding: 2.5rem;
+      max-width: 550px;
+      width: 90%;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 15px; right: 20px;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 2rem;
+      cursor: pointer;
+    }
+
+    /* Contact */
+    .contact-flex {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .contact-info {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .contact-info p {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      color: #ccc;
+    }
+
+    .contact-form {
+      flex: 1;
+      min-width: 300px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 1rem;
+      color: #fff;
+      outline: none;
+      transition: 0.3s;
+      font-family: inherit;
+    }
+
+    .contact-form input:focus,
+    .contact-form textarea:focus {
+      border-color: #3b82f6;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: #555;
+    }
+
+    /* استجابة للموبايل */
+    @media (max-width: 768px) {
+      .glass-nav {
+        padding: 0.8rem 1.5rem;
+      }
+      .nav-links {
+        display: none;
+      }
+      .hamburger {
+        display: flex;
+      }
+      .about-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-name {
+        font-size: 3rem;
+      }
+    }
+
+    /* تأثيرات الظهور */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Navbar -->
+  <nav class="glass-nav">
+    <div class="logo">AH</div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" class="active">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- قائمة الموبايل -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#home"><i class="fas fa-home"></i> Home</a>
+    <a href="#about"><i class="fas fa-user"></i> About</a>
+    <a href="#skills"><i class="fas fa-code"></i> Skills</a>
+    <a href="#projects"><i class="fas fa-briefcase"></i> Projects</a>
+    <a href="#contact"><i class="fas fa-envelope"></i> Contact</a>
+  </div>
+
+  <!-- Hero Section -->
+  <section id="home" class="hero">
+    <div class="container hero-content fade-up">
+      <p class="hero-greeting">Hello, I'm</p>
+      <h1 class="hero-name">Ahmed Hazem</h1>
+      <div class="dynamic-text">
+        <span id="typed-text"></span><span class="typed-cursor">|</span>
+      </div>
+      <div class="btn-group">
+        <a href="#projects" class="btn btn-primary">View My Work</a>
+        <a href="#contact" class="btn btn-glass">Get In Touch</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <div class="container about-grid">
+      <div class="about-img-wrapper fade-up">
+        <img src="WhatsApp Image 2026-06-11 at 12.34.36 PM.png.jpeg" alt="Ahmed Hazem" class="about-img">
+      </div>
+      <div class="about-text fade-up">
+        <h2>About Me</h2>
+        <p>I'm <span class="highlight">Ahmed Hazem</span>, a passionate full‑stack developer with over 6 years of experience crafting digital products. I specialize in building scalable web apps using modern technologies.</p>
+        <p>From <span class="highlight">React & Node.js</span> to cloud deployment, I enjoy turning complex problems into elegant solutions. I'm also a big advocate for clean code and great user experiences.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section id="skills">
+    <div class="container">
+      <h2 class="section-title fade-up">Tech Stack</h2>
+
+      <h3 class="skills-subtitle fade-up">Full-Stack Development</h3>
+      <div class="skills-grid">
+        <div class="skill-item fade-up"><i class="fab fa-html5 skill-icon"></i><p class="skill-name">HTML5</p></div>
+        <div class="skill-item fade-up"><i class="fab fa-css3-alt skill-icon"></i><p class="skill-name">CSS3</p></div>
+        <div class="skill-item fade-up"><i class="fab fa-js skill-icon"></i><p class="skill-name">JavaScript</p></div>
+        <div class="skill-item fade-up"><i class="fab fa-node skill-icon"></i><p class="skill-name">Node.js</p></div>
+        <div class="skill-item fade-up"><i class="fab fa-python skill-icon"></i><p class="skill-name">Python</p></div>
+      </div>
+
+      <h3 class="skills-subtitle fade-up">Graphic Design</h3>
+      <div class="skills-grid">
+        <div class="skill-item fade-up"><i class="fab fa-figma skill-icon"></i><p class="skill-name">Figma</p></div>
+        <div class="skill-item fade-up"><i class="fas fa-image skill-icon"></i><p class="skill-name">Photoshop</p></div>
+        <div class="skill-item fade-up"><i class="fas fa-pen-nib skill-icon"></i><p class="skill-name">Illustrator</p></div>
+        <div class="skill-item fade-up"><i class="fas fa-drafting-compass skill-icon"></i><p class="skill-name">UI/UX Design</p></div>
+        <div class="skill-item fade-up"><i class="fas fa-palette skill-icon"></i><p class="skill-name">Canva</p></div>
+        <div class="skill-item fade-up"><i class="fas fa-vector-square skill-icon"></i><p class="skill-name">Adobe XD</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects">
+    <div class="container">
+      <h2 class="section-title fade-up">Featured Projects</h2>
+      <div class="projects-grid" id="projectsGrid"></div>
+    </div>
+  </section>
+
+  <!-- Project Modal -->
+  <div class="modal" id="projectModal">
+    <div class="modal-dialog">
+      <button class="modal-close" id="closeModal">&times;</button>
+      <h2 id="modalTitle"></h2>
+      <p id="modalDesc" style="color:#ccc; margin:1rem 0;"></p>
+      <div id="modalTech" class="project-tech"></div>
+      <div class="project-links" style="margin-top:1.5rem;">
+        <a href="#" id="modalDemo" target="_blank"><i class="fas fa-external-link-alt"></i> Live Demo</a>
+        <a href="#" id="modalGithub" target="_blank"><i class="fab fa-github"></i> Source Code</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact -->
+  <section id="contact">
+    <div class="container">
+      <h2 class="section-title fade-up">Get In Touch</h2>
+      <div class="contact-flex">
+        <div class="contact-info fade-up">
+          <p><i class="fas fa-envelope fa-lg" style="color:#3b82f6;"></i> ah1151678@gmail.com</p>
+          <p><i class="fas fa-phone fa-lg" style="color:#3b82f6;"></i> +20 1024247272</p>
+          <p><i class="fas fa-map-marker-alt fa-lg" style="color:#3b82f6;"></i> Dameitta, Egypt</p>
+        </div>
+        <form class="contact-form fade-up" id="contactForm">
+          <input type="text" placeholder="Your Name" required>
+          <input type="email" placeholder="Your Email" required>
+          <textarea rows="5" placeholder="Your Message" required></textarea>
+          <button type="submit" class="btn btn-primary" style="align-self: flex-start;">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 Ahmed Hazem. Designed with passion.</p>
+  </footer>
+
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    (function() {
+      // ---------- THREE.JS BACKGROUND ----------
+      try {
+      if (typeof THREE === 'undefined') throw new Error('Three.js not loaded');
+      const canvas = document.getElementById('bg-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.z = 6;
+
+      const starsGeo = new THREE.BufferGeometry();
+      const starsCount = 1500;
+      const starsPositions = new Float32Array(starsCount * 3);
+      for (let i = 0; i < starsCount * 3; i += 3) {
+        starsPositions[i] = (Math.random() - 0.5) * 20;
+        starsPositions[i+1] = (Math.random() - 0.5) * 12;
+        starsPositions[i+2] = (Math.random() - 0.5) * 15;
+      }
+      starsGeo.setAttribute('position', new THREE.BufferAttribute(starsPositions, 3));
+      const starsMat = new THREE.PointsMaterial({ color: 0x6ea8fe, size: 0.035, blending: THREE.AdditiveBlending, depthWrite: false });
+      const stars = new THREE.Points(starsGeo, starsMat);
+      scene.add(stars);
+
+      const ringGeo = new THREE.TorusGeometry(1.5, 0.05, 32, 200);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.1 });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      scene.add(ring);
+      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.03, 16, 160), new THREE.MeshBasicMaterial({ color: 0x6ee7ff, transparent: true, opacity: 0.08 }));
+      scene.add(ring2);
+
+      const ambient = new THREE.AmbientLight(0x404066);
+      scene.add(ambient);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.2);
+      dirLight.position.set(1,1,1);
+      scene.add(dirLight);
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        stars.rotation.y += 0.0001;
+        ring.rotation.x += 0.002;
+        ring.rotation.y += 0.003;
+        ring2.rotation.x -= 0.001;
+        ring2.rotation.z += 0.002;
+        camera.position.x += (mouseX * 0.8 - camera.position.x) * 0.03;
+        camera.position.y += (mouseY * 0.5 - camera.position.y) * 0.03;
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+      } catch (err) {
+        console.warn('3D background skipped:', err.message);
+      }
+
+      // ---------- UI ----------
+      const hamburger = document.getElementById('hamburger');
+      const mobileMenu = document.getElementById('mobileMenu');
+
+      // فتح/إغلاق القائمة
+      hamburger.addEventListener('click', () => {
+        const isOpen = mobileMenu.classList.contains('open');
+        if (isOpen) {
+          mobileMenu.classList.remove('open');
+          hamburger.classList.remove('open');
+        } else {
+          mobileMenu.classList.add('open');
+          hamburger.classList.add('open');
+        }
+      });
+
+      // إغلاق القائمة عند النقر على رابط
+      mobileMenu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.remove('open');
+          hamburger.classList.remove('open');
+        });
+      });
+
+      // Smooth scroll + active class للروابط العادية
+      const navLinks = document.querySelectorAll('.nav-links a');
+      navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth' });
+          }
+          navLinks.forEach(a => a.classList.remove('active'));
+          this.classList.add('active');
+        });
+      });
+
+      // Scroll Reveal
+      const fadeElements = document.querySelectorAll('.fade-up');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      }, { threshold: 0.2 });
+      fadeElements.forEach(el => observer.observe(el));
+
+      // Dynamic typing effect
+      const typedTextEl = document.getElementById('typed-text');
+      const words = ["Full-Stack Developer", "UI/UX Enthusiast", "Problem Solver", "Tech Lover"];
+      let wordIndex = 0, charIndex = 0, isDeleting = false;
+      let currentWord = words[0];
+      function typeEffect() {
+        if (!isDeleting) {
+          typedTextEl.textContent = currentWord.substring(0, charIndex + 1);
+          charIndex++;
+          if (charIndex === currentWord.length) {
+            isDeleting = true;
+            setTimeout(typeEffect, 1500);
+            return;
+          }
+        } else {
+          typedTextEl.textContent = currentWord.substring(0, charIndex - 1);
+          charIndex--;
+          if (charIndex === 0) {
+            isDeleting = false;
+            wordIndex = (wordIndex + 1) % words.length;
+            currentWord = words[wordIndex];
+          }
+        }
+        setTimeout(typeEffect, isDeleting ? 50 : 100);
+      }
+      typeEffect();
+
+      // ---------- PROJECTS ----------
+      const projects = [
+        { title: "Taska", description: "A study companion app with a to-do list and built-in timer to help students stay organized and focused while studying.", tech: ["HTML5", "CSS3", "JavaScript"], demo: "#", github: "https://github.com/ELREFAEY-1/Taska", icon: "fa-list-check" },
+        { title: "Basbo", description: "An online clothing store where customers can browse and shop the latest fashion collections with a smooth checkout experience.", tech: ["React", "Firebase"], demo: "https://basbo-store.web.app/", github: "#", icon: "fa-shirt" },
+        { title: "Arcadia", description: "A virtual workspace platform designed to bring teams together and streamline remote collaboration.", tech: ["React", "Firebase"], demo: "https://arcadia-e1bc6.web.app/", github: "#", icon: "fa-briefcase" },
+        { title: "Zelda Soft", description: "A landing site for a virtual software company, showcasing services and vision through a modern web presence.", tech: ["HTML5", "CSS3", "JavaScript"], demo: "https://elrefaey-1.github.io/Zelda-Soft/", github: "https://github.com/ELREFAEY-1/Zelda-Soft", icon: "fa-laptop-code" }
+      ];
+
+      function renderProjects() {
+        const grid = document.getElementById('projectsGrid');
+        grid.innerHTML = projects.map((proj, idx) => {
+          const hasDemo = proj.demo && proj.demo !== '#';
+          const imgStyle = hasDemo
+            ? ` style="background-image:url('https://image.thum.io/get/width/700/crop/500/noanimate/${proj.demo}'); background-size:cover; background-position:top center;"`
+            : '';
+          return `
+          <div class="project-card fade-up" data-index="${idx}">
+            <div class="project-img"${imgStyle}>${hasDemo ? '' : `<i class="fas ${proj.icon}"></i>`}</div>
+            <div class="project-body">
+              <h3>${proj.title}</h3>
+              <p style="color:#aaa; font-size:0.9rem;">${proj.description.substring(0,70)}...</p>
+              <div class="project-tech">${proj.tech.map(t => `<span class="tech">${t}</span>`).join('')}</div>
+              <div class="project-links">
+                <a href="#" class="detail-trigger" data-index="${idx}"><i class="fas fa-info-circle"></i> Details</a>
+                <a href="${proj.demo}" target="_blank"><i class="fas fa-external-link-alt"></i> Demo</a>
+                <a href="${proj.github}" target="_blank"><i class="fab fa-github"></i> Code</a>
+              </div>
+            </div>
+          </div>
+        `;
+        }).join('');
+
+        // ضغطة على أي حتة في الكارت (غير الروابط) تفتح موقع المشروع الحقيقي في تاب جديد
+        document.querySelectorAll('.project-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const proj = projects[card.dataset.index];
+            const target = (proj.demo && proj.demo !== '#') ? proj.demo : proj.github;
+            if (target && target !== '#') window.open(target, '_blank');
+          });
+        });
+
+        // منع الروابط جوه الكارت (Details/Demo/Code) من إنها تفتح مرتين بسبب ضغطة الكارت
+        document.querySelectorAll('.project-links').forEach(el => {
+          el.addEventListener('click', (e) => e.stopPropagation());
+        });
+
+        document.querySelectorAll('.detail-trigger').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const index = btn.dataset.index;
+            openModal(projects[index]);
+          });
+        });
+
+        // راقب كروت المشاريع الجديدة عشان تظهر بالـ fade-up (لأنها اتضافت بعد إعداد الـ observer الأساسي)
+        grid.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+      }
+
+      const modal = document.getElementById('projectModal');
+      document.getElementById('closeModal').addEventListener('click', () => modal.classList.remove('active'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
+
+      function openModal(proj) {
+        document.getElementById('modalTitle').textContent = proj.title;
+        document.getElementById('modalDesc').textContent = proj.description;
+        document.getElementById('modalTech').innerHTML = proj.tech.map(t => `<span class="tech">${t}</span>`).join('');
+        document.getElementById('modalDemo').href = proj.demo;
+        document.getElementById('modalGithub').href = proj.github;
+        modal.classList.add('active');
+      }
+
+      renderProjects();
+
+      document.getElementById('contactForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formInputs = e.target.querySelectorAll('input, textarea');
+        const name = formInputs[0].value.trim();
+        const email = formInputs[1].value.trim();
+        const message = formInputs[2].value.trim();
+        const whatsappNumber = '201024247272'; // بدون + وبدون مسافات
+        const text = `مرحبا، اسمي ${name}\nالإيميل: ${email}\nالرسالة: ${message}`;
+        window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, '_blank');
+        e.target.reset();
+      });
+    })();
+  </script>
+</body>
+</html>
